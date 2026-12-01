@@ -1,0 +1,9 @@
+variable,indicator_code,description
+mmr,SH.STA.MMRT,"Maternal mortality ratio (per 100,000 live births)"
+gdp_pc,NY.GDP.PCAP.KD,GDP per capita (constant US$)
+female_secondary,SE.SEC.ENRR.FE,"School enrolment, secondary, female (% gross)"
+adolescent_fertility,SP.ADO.TFRT,"Adolescent fertility rate (births per 1,000 women aged 15 to 19)"
+dpt_immunization,SH.IMM.IDPT,"Immunization, DPT (% of children ages 12 to 23 months)"
+health_expenditure_pc,SH.XPD.CHEX.PC.CD,Current health expenditure per capita (current US$)
+sba,SH.STA.BRTC.ZS,Births attended by skilled health staff (%)
+anc4,SH.STA.ANV4.ZS,Pregnant women receiving prenatal care of at least four visits (% of pregnant women)
