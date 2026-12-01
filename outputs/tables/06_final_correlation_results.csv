@@ -1,0 +1,5 @@
+predictor,spearman_rho,p_value,sample_size,significance
+GDP per capita,-0.3857142857142857,0.1556307945859602,15,Not significant
+Female secondary enrolment,-0.543956043956044,0.05464653454086536,13,Not significant
+Adolescent fertility rate,0.4678571428571428,0.07863023115438054,15,Not significant
+Health expenditure per capita,-0.4892857142857142,0.06416038631454042,15,Not significant
