@@ -1,0 +1,606 @@
+---
+title: "Maternal Mortality and Its Socioeconomic and Health-System Correlates"
+subtitle: "An Analysis of 15 Selected Countries, 2000–2023"
+date: last-modified
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    code-fold: true
+    embed-resources: true
+    smooth-scroll: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+
+data <- read_csv(
+  "data/cleaned/maternal_mortality_clean.csv",
+  show_col_types = FALSE
+)
+
+figure_path <- "outputs/figures"
+
+# Display a figure using a Markdown image reference.
+# This ensures figures are rendered correctly in the HTML report.
+
+show_figure <- function(filename, caption, width = "90%") {
+
+  path <- file.path(figure_path, filename)
+
+  if (file.exists(path)) {
+
+    cat(
+      "![](",
+      path,
+      "){fig-cap=\"",
+      caption,
+      "\" width=",
+      width,
+      "}\n\n",
+      sep = ""
+    )
+
+  } else {
+
+    cat("Figure not found: ", filename, "\n\n", sep = "")
+
+  }
+}
+```
+
+# Abstract
+
+Maternal mortality remains an important indicator of population health and the performance of health systems. This study examines maternal mortality trends and their associations with selected socioeconomic and health-system indicators across 15 countries in Africa and South Asia between 2000 and 2023.
+
+World Bank World Development Indicators were used to construct a dataset containing 360 country-year observations. The analysis primarily describes changes in maternal mortality over time and differences between countries. Additional indicators include GDP per capita, female secondary school enrolment, adolescent fertility, DPT immunisation, and current health expenditure per capita.
+
+For the statistical component, Spearman's rank correlation and simple linear regression were used to examine the relationships between maternal mortality and four selected predictors.
+
+Maternal mortality declined substantially across the study sample, although progress varied considerably between countries. All four statistical relationships were in the expected direction, but none reached statistical significance at the 5% level. These findings highlight differences in maternal health outcomes while demonstrating the limitations of drawing conclusions from small country-level samples.
+
+# 1. Introduction
+
+Maternal mortality is a major public health concern and reflects a combination of socioeconomic conditions, access to healthcare, and the quality and availability of maternal health services.
+
+Although many countries have achieved improvements in maternal health, progress has been uneven. Understanding how maternal mortality has changed over time, and how these changes relate to broader socioeconomic and health-system indicators, can help identify areas requiring further attention.
+
+This project examines maternal mortality across 15 selected countries between 2000 and 2023.
+
+The primary focus is the evolution of maternal mortality over time and the variation in outcomes between countries. A secondary objective is to explore the association between maternal mortality and selected socioeconomic and health-system indicators.
+
+## Research objectives
+
+The study addresses two main objectives:
+
+1.  Describe maternal mortality trends and compare maternal mortality outcomes across the 15 selected countries between 2000 and 2023.
+2.  Examine the associations between maternal mortality and GDP per capita, female secondary school enrolment, adolescent fertility, and current health expenditure per capita.
+
+# 2. Data and Methods
+
+## 2.1. Data source and study population
+
+Data were obtained from the World Bank's World Development Indicators (WDI), using the `WDI` R package.
+
+The dataset covers 15 selected countries over 24 years, from 2000 to 2023, resulting in 360 country-year observations.
+
+The countries included are:
+
+- Egypt
+- Bangladesh
+- India
+- Pakistan
+- Nepal
+- Nigeria
+- Ethiopia
+- Kenya
+- Ghana
+- Tanzania
+- Uganda
+- Rwanda
+- Senegal
+- South Africa
+- Malawi
+
+The countries were selected to provide geographical variation across Africa and South Asia and to include different maternal mortality and socioeconomic contexts. They do not constitute a statistically representative sample of all low- and middle-income countries.
+
+## 2.2. Study indicators
+
+Maternal mortality ratio (MMR) was the primary outcome.
+
+| Indicator | WDI code | Role in the analysis |
+|------------------------|------------------------|------------------------|
+| Maternal mortality ratio | SH.STA.MMRT | Primary outcome |
+| GDP per capita | NY.GDP.PCAP.KD | Descriptive and statistical |
+| Female secondary enrolment | SE.SEC.ENRR.FE | Descriptive and statistical |
+| Adolescent fertility rate | SP.ADO.TFRT | Descriptive and statistical |
+| Health expenditure per capita | SH.XPD.CHEX.PC.CD | Descriptive and statistical |
+| DPT immunisation | SH.IMM.IDPT | Descriptive only |
+| Skilled birth attendance | SH.STA.BRTC.ZS | Excluded from main analysis |
+| Antenatal care (at least four visits) | SH.STA.ANV4.ZS | Excluded from main analysis |
+
+MMR is expressed as maternal deaths per 100,000 live births and represents a modelled estimate.
+
+## 2.3. Data preparation and completeness
+
+The original dataset was cleaned and variables were renamed using descriptive names. Missing observations and indicator availability were examined before conducting the analyses.
+
+MMR, GDP per capita, adolescent fertility, DPT immunisation, and health expenditure had complete coverage across the 360 observations.
+
+Missingness affected the remaining indicators:
+
+- Female secondary school enrolment: approximately 24% missing.
+- Skilled birth attendance: approximately 66% missing.
+- Antenatal care (at least four visits): approximately 71% missing.
+
+Skilled birth attendance and antenatal care were excluded from the main statistical analysis because of their substantial missingness.
+
+Female secondary enrolment was retained, although its smaller statistical sample is acknowledged.
+
+## 2.4. Analytical approach
+
+The analysis was conducted in R and consisted of two main components.
+
+**Descriptive analysis**
+
+The descriptive analysis examined:
+
+- Annual mean and median MMR.
+- MMR trends by country.
+- Country comparisons and rankings.
+- Changes between 2000 and 2023.
+- Selected socioeconomic and health-system indicators.
+- Missing data and indicator completeness.
+
+**Statistical analysis**
+
+Four predictors were examined separately in relation to MMR:
+
+1.  GDP per capita.
+2.  Female secondary school enrolment.
+3.  Adolescent fertility rate.
+4.  Current health expenditure per capita.
+
+Spearman's rank correlation was used to examine monotonic associations.
+
+Simple linear regression was used to examine relationships with log-transformed MMR:
+
+| Predictor                  | Regression model                               |
+|----------------------------|------------------------------------------------|
+| GDP per capita             | log(MMR) \~ log(GDP per capita)                |
+| Female secondary enrolment | log(MMR) \~ female secondary enrolment         |
+| Adolescent fertility       | log(MMR) \~ adolescent fertility rate          |
+| Health expenditure         | log(MMR) \~ log(health expenditure per capita) |
+
+GDP and health expenditure were log-transformed. Their regression coefficients can therefore be interpreted as elasticities. Female secondary enrolment and adolescent fertility were not log-transformed.
+
+For each predictor, the analysis used each country's latest available observation between 2018 and 2023, provided that the required variables were available.
+
+Consequently, the statistical sample sizes differed:
+
+- GDP per capita: 15 countries.
+- Female secondary enrolment: 13 countries.
+- Adolescent fertility: 15 countries.
+- Health expenditure: 15 countries.
+
+The female enrolment analysis included observations from 2021–2023, while the other three analyses used 2023 observations for all 15 countries.
+
+# 3. Results: Maternal Mortality Trends
+
+## 3.1. Overall maternal mortality trends
+
+The primary outcome of interest was maternal mortality ratio across the 15 selected countries.
+
+The annual average MMR decreased from approximately 514 deaths per 100,000 live births in 2000 to approximately 222 in 2023, representing a reduction of about 57%.
+
+The annual median also declined, from approximately 480 to 170, representing a reduction of around 65%.
+
+The difference between the mean and median reflects variation in maternal mortality levels across countries, particularly the influence of countries with considerably higher MMR values.
+
+```{r}
+#| label: fig-annual-mean-mmr
+#| results: asis
+
+show_figure(
+  "01_annual_average_mmr.png",
+  "Annual average maternal mortality ratio across the 15 selected countries, 2000–2023."
+)
+```
+
+```{r}
+#| label: fig-annual-median-mmr
+#| results: asis
+
+show_figure(
+  "02_annual_median_mmr.png",
+  "Annual median maternal mortality ratio and interquartile range across the selected countries."
+)
+```
+
+The overall downward trend indicates substantial improvement in maternal mortality across the study sample. However, the annual averages should be interpreted in the context of differences between countries.
+
+## 3.2. Differences between countries
+
+Country-level trends demonstrated considerable variation in maternal mortality outcomes.
+
+Most countries experienced reductions in MMR of approximately 50–78% between 2000 and 2023. However, progress was less pronounced in some countries:
+
+- Nigeria experienced a reduction of approximately 13%.
+- Kenya experienced a reduction of approximately 28%.
+- South Africa experienced a reduction of approximately 33%.
+
+Egypt recorded the lowest MMR within the selected sample in both 2000 and 2023, decreasing from approximately 53 to 17 deaths per 100,000 live births.
+
+```{r}
+#| label: fig-country-mmr-trends
+#| results: asis
+
+show_figure(
+  "03_mmr_trends_by_country.png",
+  "Annual maternal mortality ratio trends for each selected country, 2000–2023."
+)
+```
+
+Country comparisons in 2023 further demonstrate the variation in outcomes.
+
+Nigeria remained a clear outlier, with an MMR of approximately 993 in 2023, compared with approximately 276 in Tanzania, the next highest country.
+
+Excluding Nigeria, the average MMR across the remaining countries was approximately 167 in 2023.
+
+```{r}
+#| label: fig-highest-mmr-2023
+#| results: asis
+
+show_figure(
+  "06_highest_mmr_2023.png",
+  "Five countries with the highest maternal mortality ratios in 2023."
+)
+```
+
+```{r}
+#| label: fig-recent-mmr
+#| results: asis
+
+show_figure(
+  "08_highest_recent_average_mmr.png",
+  "Five countries with the highest average maternal mortality ratios during 2018–2023."
+)
+```
+
+These findings demonstrate that improvements in maternal mortality were not uniform across the selected countries. Some countries maintained considerably higher maternal mortality levels despite the overall decline observed across the study period.
+
+# 4. Supporting Socioeconomic and Health-System Indicators
+
+In addition to the primary maternal mortality analysis, selected socioeconomic and health-system indicators were examined to provide broader context.
+
+These indicators were not all included in the statistical models. DPT immunisation, in particular, was examined descriptively only.
+
+## 4.1. GDP per capita
+
+Average GDP per capita across the selected countries increased from approximately US\$1,126 in 2000 to US\$1,921 in 2023, measured in constant US dollars.
+
+```{r}
+#| label: fig-gdp
+#| results: asis
+
+show_figure(
+  "10_annual_average_gdp.png",
+  "Annual average GDP per capita across the selected countries, 2000–2023."
+)
+```
+
+GDP per capita was also included in the subsequent statistical analysis to examine its association with maternal mortality.
+
+## 4.2. Female secondary school enrolment
+
+Female secondary school enrolment was included as an indicator of female education and socioeconomic development.
+
+The indicator had approximately 24% missing observations across the full study period. Despite this limitation, it was retained for descriptive and statistical analysis.
+
+```{r}
+#| label: fig-female-enrolment
+#| results: asis
+
+show_figure(
+  "14_annual_average_female_enrollment.png",
+  "Annual average female secondary school enrolment across available country observations."
+)
+```
+
+## 4.3. Adolescent fertility
+
+Average adolescent fertility decreased from approximately 111 births per 1,000 women aged 15–19 in 2000 to approximately 66 in 2023.
+
+This indicator was included in the statistical analysis to examine its relationship with maternal mortality.
+
+```{r}
+#| label: fig-adolescent-fertility
+#| results: asis
+
+show_figure(
+  "18_annual_average_adolescent_fertility.png",
+  "Annual average adolescent fertility rate across available country observations."
+)
+```
+
+## 4.4. DPT immunisation
+
+Average DPT immunisation coverage increased from approximately 68% in 2000 to approximately 88% in 2023.
+
+This indicator was included as a descriptive measure of health-system and preventive healthcare coverage. It was not included in the regression analysis.
+
+```{r}
+#| label: fig-dpt
+#| results: asis
+
+show_figure(
+  "22_annual_average_dpt_immunization.png",
+  "Annual average DPT immunisation coverage across available country observations."
+)
+```
+
+## 4.5. Current health expenditure per capita
+
+Average current health expenditure per capita increased from approximately US\$32 in 2000 to approximately US\$96 in 2023.
+
+This indicator was examined descriptively and included in the statistical analysis.
+
+The values are expressed in current US dollars and should be interpreted with consideration of inflation and exchange-rate changes.
+
+```{r}
+#| label: fig-health-expenditure
+#| results: asis
+
+show_figure(
+  "26_annual_average_health_expenditure.png",
+  "Annual average current health expenditure per capita across available country observations."
+)
+```
+
+## 4.6. Data completeness
+
+The completeness of the selected indicators was examined to assess the availability of information for the study period.
+
+The substantial missingness in skilled birth attendance and antenatal care limited their suitability for the main statistical analysis.
+
+```{r}
+#| label: fig-missingness
+#| results: asis
+
+show_figure(
+  "30_missingness_by_indicator.png",
+  "Percentage of missing observations for each study indicator, 2000–2023."
+)
+```
+
+The missingness assessment informed the selection of indicators for the statistical analysis and highlights the importance of considering data availability when conducting cross-country research.
+
+# 5. Statistical Analysis
+
+## 5.1. Overview
+
+The statistical analysis examined the associations between maternal mortality and four selected predictors using the latest available country-level observations between 2018 and 2023.
+
+Spearman's rank correlation assessed the direction and strength of monotonic associations. Simple linear regression was then used to examine the relationship between each predictor and log-transformed MMR.
+
+Each predictor was analysed separately. The regression models were unadjusted and were not designed to establish causal relationships.
+
+## 5.2. GDP per capita and maternal mortality
+
+GDP per capita showed a negative Spearman correlation with MMR (ρ = −0.386, p = 0.156).
+
+The simple linear regression coefficient was also negative (β = −0.569, 95% CI: −1.327 to 0.189, p = 0.129), with an R² of 16.8%.
+
+The findings indicate an inverse association in the study sample, although the relationship was not statistically significant at the 5% level.
+
+```{r}
+#| label: fig-gdp-correlation
+#| results: asis
+
+show_figure(
+  "31_gdp_correlation_rank_plot.png",
+  "Spearman rank relationship between GDP per capita and maternal mortality."
+)
+```
+
+```{r}
+#| label: fig-gdp-regression
+#| results: asis
+
+show_figure(
+  "32_gdp_regression_plot.png",
+  "Simple linear regression examining the association between log GDP per capita and log maternal mortality ratio."
+)
+```
+
+## 5.3. Female secondary enrolment and maternal mortality
+
+Female secondary enrolment showed a negative Spearman correlation with MMR (ρ = −0.544, p = 0.055).
+
+The regression coefficient was also negative (β = −0.017, 95% CI: −0.038 to 0.005, p = 0.123), with an R² of 20.2%.
+
+Although the observed direction was consistent with an inverse relationship, the association did not reach statistical significance at the 5% level.
+
+The analysis included 13 countries because of missing female enrolment observations.
+
+```{r}
+#| label: fig-female-correlation
+#| results: asis
+
+show_figure(
+  "33_female_enrollment_correlation_rank_plot.png",
+  "Spearman rank relationship between female secondary enrolment and maternal mortality."
+)
+```
+
+```{r}
+#| label: fig-female-regression
+#| results: asis
+
+show_figure(
+  "34_female_enrollment_regression_plot.png",
+  "Simple linear regression examining the association between female secondary enrolment and log maternal mortality ratio."
+)
+```
+
+## 5.4. Adolescent fertility and maternal mortality
+
+Adolescent fertility showed a positive Spearman correlation with MMR (ρ = 0.468, p = 0.079).
+
+The regression coefficient was positive (β = 0.013, 95% CI: −0.002 to 0.028, p = 0.088), with an R² of 20.7%.
+
+The direction of the association suggests that countries with higher adolescent fertility tended to have higher maternal mortality in this sample. However, the relationship was not statistically significant at the 5% level.
+
+```{r}
+#| label: fig-fertility-correlation
+#| results: asis
+
+show_figure(
+  "35_adolescent_fertility_correlation_rank_plot.png",
+  "Spearman rank relationship between adolescent fertility and maternal mortality."
+)
+```
+
+```{r}
+#| label: fig-fertility-regression
+#| results: asis
+
+show_figure(
+  "36_adolescent_fertility_regression_plot.png",
+  "Simple linear regression examining the association between adolescent fertility and log maternal mortality ratio."
+)
+```
+
+## 5.5. Health expenditure and maternal mortality
+
+Current health expenditure per capita showed a negative Spearman correlation with MMR (ρ = −0.489, p = 0.064).
+
+The regression coefficient was also negative (β = −0.446, 95% CI: −1.109 to 0.217, p = 0.170), with an R² of 14.0%.
+
+Although the findings suggest an inverse relationship, the association was not statistically significant at the 5% level.
+
+```{r}
+#| label: fig-health-correlation
+#| results: asis
+
+show_figure(
+  "37_health_expenditure_correlation_rank_plot.png",
+  "Spearman rank relationship between current health expenditure per capita and maternal mortality."
+)
+```
+
+```{r}
+#| label: fig-health-regression
+#| results: asis
+
+show_figure(
+  "38_health_expenditure_regression_plot.png",
+  "Simple linear regression examining the association between log health expenditure per capita and log maternal mortality ratio."
+)
+```
+
+## 5.6. Summary of statistical findings
+
+The following table summarises the correlation and regression results for the four predictors.
+
+| Predictor | n | Spearman's ρ | Spearman p-value | Regression coefficient (95% CI) | Regression p-value | R² |
+|-----------|----------:|----------:|----------:|-----------|----------:|----------:|
+| GDP per capita | 15 | −0.386 | 0.156 | −0.569 (−1.327, 0.189) | 0.129 | 16.8% |
+| Female secondary enrolment | 13 | −0.544 | 0.055 | −0.017 (−0.038, 0.005) | 0.123 | 20.2% |
+| Adolescent fertility | 15 | +0.468 | 0.079 | +0.013 (−0.002, 0.028) | 0.088 | 20.7% |
+| Health expenditure | 15 | −0.489 | 0.064 | −0.446 (−1.109, 0.217) | 0.170 | 14.0% |
+
+All four associations were in the expected direction:
+
+- Higher GDP per capita was associated with lower MMR.
+- Higher female secondary enrolment was associated with lower MMR.
+- Higher adolescent fertility was associated with higher MMR.
+- Higher health expenditure per capita was associated with lower MMR.
+
+However, none of the correlation or regression results reached statistical significance at the 5% level.
+
+The absence of statistical significance should not be interpreted as evidence that these indicators have no relationship with maternal mortality. The relatively small country-level samples limit statistical power, and each predictor was examined separately without adjustment for potential confounding factors.
+
+# 6. Discussion
+
+This study examined maternal mortality trends and selected socioeconomic and health-system indicators across 15 countries between 2000 and 2023.
+
+The descriptive analysis demonstrated a substantial overall decline in maternal mortality. Both the annual mean and median decreased over the study period, indicating broad improvement across the selected countries.
+
+However, the extent of improvement varied considerably. Nigeria remained a prominent outlier, with substantially higher maternal mortality than the other countries in the sample. Egypt, in contrast, recorded the lowest MMR in both comparison years.
+
+The supporting indicators demonstrated broader changes in socioeconomic and health-system conditions. GDP per capita, female secondary enrolment, adolescent fertility, immunisation coverage, and health expenditure provided additional context for interpreting differences in maternal mortality.
+
+The statistical analysis showed associations in the expected directions for all four selected predictors. Nevertheless, none of the relationships was statistically significant at the 5% level.
+
+These findings should be interpreted cautiously. The statistical analysis included only 13–15 countries per model, used one observation per country, and examined each predictor separately. It therefore provides an exploratory assessment of country-level associations rather than evidence of independent or causal effects.
+
+# 7. Limitations
+
+Several limitations should be considered when interpreting the findings.
+
+1.  **Selected country sample:** The 15 countries were selected purposively and are not representative of all low- and middle-income countries.
+
+2.  **Small statistical samples:** The regression models included only 13–15 countries, limiting statistical power.
+
+3.  **Modelled MMR estimates:** Maternal mortality values are modelled estimates rather than direct annual counts of maternal deaths.
+
+4.  **Missing data:** Skilled birth attendance and antenatal care were excluded from the main statistical analysis because of substantial missingness. Female secondary enrolment also had incomplete coverage.
+
+5.  **Cross-sectional statistical analysis:** The regression models used the latest available observation per country rather than the full longitudinal dataset.
+
+6.  **Different observation years:** The female enrolment analysis included observations from 2021–2023, whereas the other three analyses used 2023 observations.
+
+7.  **Unadjusted models:** Each predictor was examined separately, without controlling for other socioeconomic or health-system factors.
+
+8.  **Different currency bases:** GDP per capita was measured in constant US dollars, whereas health expenditure was measured in current US dollars. Changes in expenditure may therefore reflect inflation and exchange-rate movements.
+
+9.  **Influence of high values:** Nigeria's high MMR substantially influenced the overall country average, particularly in 2023.
+
+# 8. Conclusion
+
+Maternal mortality declined substantially across the 15 selected countries between 2000 and 2023. However, the pace of improvement varied, with considerable differences remaining between countries.
+
+The descriptive findings highlight the importance of examining country-level trends rather than relying exclusively on overall averages.
+
+The statistical analysis identified associations in the expected directions between MMR and GDP per capita, female secondary enrolment, adolescent fertility, and health expenditure. However, none reached statistical significance at the 5% level.
+
+Overall, the project demonstrates an integrated approach to public health data analysis, combining data collection, cleaning, descriptive analysis, visualisation, missing-data assessment, correlation analysis, and regression modelling using R.
+
+# 9. Reproducibility and Data Availability
+
+The project was developed in R and organised into four scripts:
+
+| Script | Purpose |
+|------------------------------------|------------------------------------|
+| `01_data_collection.R` | Retrieves selected indicators from the World Bank WDI database. |
+| `02_data_cleaning_and_exploration.R` | Cleans the dataset, examines completeness, and prepares analysis variables. |
+| `03_descriptive_analysis.R` | Conducts descriptive analysis and generates figures and summary tables. |
+| `04_statistical_analysis.R` | Performs Spearman correlation and simple linear regression. |
+
+The project generates 38 PNG figures and seven CSV summary tables.
+
+All figures are saved in `outputs/figures/`, and summary tables are saved in `outputs/tables/`.
+
+The full project, including the R scripts and supporting data files, is available in the GitHub repository:
+
+[Maternal Mortality Analysis – GitHub](https://github.com/MAinDataWorld/maternal-mortality-analysis)
+
+## Data source
+
+World Bank. World Development Indicators.
+
+- [World Development Indicators database](https://databank.worldbank.org/source/world-development-indicators)
+- [Maternal mortality ratio indicator](https://data.worldbank.org/indicator/SH.STA.MMRT)
+- [WDI R package](https://cran.r-project.org/package=WDI)
+
+Maternal mortality ratio data are modelled estimates.
