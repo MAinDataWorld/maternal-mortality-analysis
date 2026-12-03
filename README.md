@@ -62,8 +62,12 @@ maternal-mortality-analysis/
 │       └── indicator_reference.csv
 │
 └── outputs/
-    ├── figures/    38 PNG figures
-    └── tables/     7 CSV summary tables
+│   ├── figures/    38 PNG figures
+│   └── tables/     7 CSV summary tables
+│  
+├──  maternal_mortality_report.html
+├──  maternal_mortality_report.qmd
+└──MMR.Rproj
 ```
 
 ## Analysis Workflow
